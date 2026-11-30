@@ -5,7 +5,7 @@
   const priceInput = document.getElementById('order-price');
   if (!select || !priceInput) return;
 
-  // Элементы превью
+  // Превью одного товара
   const previewBox = document.getElementById('order-preview');
   const previewImg = document.getElementById('order-preview-img');
   const previewName = document.getElementById('order-preview-name');
@@ -13,11 +13,18 @@
   const previewPrice = document.getElementById('order-preview-price');
   const previewLink = document.getElementById('order-preview-link');
 
+  // Сводка корзины
+  const cartSummary = document.getElementById('order-cart-summary');
+  const cartList = document.getElementById('order-cart-list');
+  const cartTotal = document.getElementById('order-cart-total');
+  const productField = document.getElementById('order-product-field');
+  const priceField = document.getElementById('order-price-field');
+
   const params = new URLSearchParams(location.search);
   const urlId = params.get('id');
   const urlProductName = params.get('product');
 
-  // 1. Заполняем выпадающий список (только название, без цены)
+  // Заполняем выпадающий список
   allProducts.forEach(p => {
     const option = document.createElement('option');
     option.value = p.id;
@@ -25,7 +32,62 @@
     select.appendChild(option);
   });
 
-  // 2. Обновление цены и карточки товара
+  // Читаем корзину
+  function getCart() {
+    try {
+      return JSON.parse(localStorage.getItem('bonsai_cart')) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const cart = getCart();
+
+  // === Режим корзины: показываем состав заказа, прячем select и price ===
+  if (cart.length > 0) {
+    if (cartSummary) cartSummary.hidden = false;
+    if (productField) productField.hidden = true;
+    if (priceField) priceField.hidden = true;
+    if (previewBox) previewBox.hidden = true;
+
+    let total = 0;
+    const fragment = document.createDocumentFragment();
+
+    cart.forEach(item => {
+      const product = allProducts.find(p => p.id === item.id);
+      if (!product) return;
+
+      const itemTotal = product.price * item.quantity;
+      total += itemTotal;
+
+      const li = document.createElement('li');
+      li.classList.add('order-cart-summary__item');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = `${product.name} × ${item.quantity}`;
+
+      const priceSpan = document.createElement('span');
+      priceSpan.textContent = `${itemTotal} руб.`;
+
+      li.append(nameSpan, priceSpan);
+      fragment.appendChild(li);
+    });
+
+    if (cartList) {
+      cartList.textContent = '';
+      cartList.appendChild(fragment);
+    }
+
+    if (cartTotal) cartTotal.textContent = `${total} руб.`;
+
+    return; // Дальше режим одиночного товара не нужен
+  }
+
+  // === Режим одного товара (корзина пуста) ===
+  if (productField) productField.hidden = false;
+  if (priceField) priceField.hidden = false;
+  if (cartSummary) cartSummary.hidden = true;
+
   const updateProductInfo = () => {
     const selectedId = Number(select.value);
     const product = allProducts.find(p => p.id === selectedId);
@@ -50,7 +112,7 @@
     }
   };
 
-  // 3. Автовыбор товара из URL
+  // Автовыбор из URL
   if (urlId) {
     select.value = urlId;
   } else if (urlProductName) {

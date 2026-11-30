@@ -2,7 +2,7 @@
   // 1. Состояние каталога
   const catalogState = {
     query: '',
-    category: 'all', // Значение по умолчанию
+    category: 'all',
     minPrice: 0,
     maxPrice: Infinity,
     sort: 'default'
@@ -61,15 +61,25 @@
     price.classList.add('product-card__price');
     price.textContent = `Цена: ${product.price} руб.`;
 
-    // Кнопка (используем dataset для хранения ID)
+    // Кнопки
     const actions = document.createElement('div');
     actions.classList.add('product-card__actions');
-    const btn = document.createElement('a');
-    btn.classList.add('button', 'button--primary', 'product-card__button');
-    btn.href = `order.html?id=${product.id}`;
-    btn.textContent = 'Заказать';
-    btn.dataset.productId = product.id; // Требование преподавателя
-    actions.appendChild(btn);
+    
+    // Кнопка "Заказать"
+    const btnOrder = document.createElement('a');
+    btnOrder.classList.add('button', 'button--primary', 'product-card__button');
+    btnOrder.href = `order.html?id=${product.id}`;
+    btnOrder.textContent = 'Заказать';
+
+    // Кнопка "В корзину"
+    const btnCart = document.createElement('button');
+    btnCart.classList.add('button', 'button--secondary', 'product-card__button');
+    btnCart.type = 'button';
+    btnCart.textContent = 'В корзину';
+    btnCart.dataset.action = 'add-to-cart';
+    btnCart.dataset.productId = product.id;
+
+    actions.append(btnOrder, btnCart);
 
     // Сборка
     card.append(media, title, desc, price, actions);
@@ -78,7 +88,7 @@
 
   // 4. Функция рендера
   function renderCatalog() {
-    container.innerHTML = ''; // Очистка контейнера
+    container.textContent = ''; // Очистка без innerHTML
 
     // Фильтрация
     let filtered = productsData.filter(p => {
@@ -105,7 +115,6 @@
       emptyEl.hidden = true;
       countEl.textContent = `Найдено товаров: ${filtered.length}`;
       
-      // Используем DocumentFragment для оптимизации
       const fragment = document.createDocumentFragment();
       filtered.forEach(p => {
         fragment.appendChild(createProductCard(p));
@@ -115,42 +124,56 @@
   }
 
   // 5. Слушатели событий
-  // Поиск
   searchInput.addEventListener('input', (e) => {
     catalogState.query = e.target.value;
     renderCatalog();
   });
 
-  // Сортировка
   sortSelect.addEventListener('change', (e) => {
     catalogState.sort = e.target.value;
     renderCatalog();
   });
 
-  // Применение фильтров из панели
   filtersForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    
     catalogState.category = filterCategory.checked ? 'Бонсай' : 'all';
     catalogState.minPrice = filterPriceMin.value ? Number(filterPriceMin.value) : 0;
     catalogState.maxPrice = filterPriceMax.value ? Number(filterPriceMax.value) : Infinity;
-    
     renderCatalog();
-    
-    // Закрываем панель после применения
     const closeBtn = document.getElementById('close-filters-btn');
     if (closeBtn) closeBtn.click();
   });
 
-  // Сброс фильтров
   filtersForm.addEventListener('reset', () => {
-    // Даем форме сброситься до конца, затем применяем
     setTimeout(() => {
       catalogState.category = 'all';
       catalogState.minPrice = 0;
       catalogState.maxPrice = Infinity;
       renderCatalog();
     }, 0);
+  });
+
+  // Делегирование событий для добавления в корзину
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="add-to-cart"]');
+    if (!btn) return;
+    
+    const productId = Number(btn.dataset.productId);
+    if (window.addToCart) {
+      window.addToCart(productId);
+      
+      // Визуальный отклик
+      const originalText = btn.textContent;
+      btn.textContent = 'Добавлено!';
+      btn.classList.remove('button--secondary');
+      btn.classList.add('button--primary');
+      
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('button--primary');
+        btn.classList.add('button--secondary');
+      }, 1500);
+    }
   });
 
   // Первичный рендер
