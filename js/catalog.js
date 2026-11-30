@@ -1,40 +1,158 @@
 (function () {
-  const grid = document.querySelector('.products-grid');
-  if (!grid) return;
+  // 1. Состояние каталога
+  const catalogState = {
+    query: '',
+    category: 'all', // Значение по умолчанию
+    minPrice: 0,
+    maxPrice: Infinity,
+    sort: 'default'
+  };
 
-  try {
-    const products = productsData;
+  // 2. Поиск элементов
+  const container = document.getElementById('products-container');
+  const searchInput = document.getElementById('catalog-search');
+  const sortSelect = document.getElementById('catalog-sort');
+  const countEl = document.getElementById('catalog-count');
+  const emptyEl = document.getElementById('catalog-empty');
+  
+  const filtersForm = document.getElementById('catalog-filters-form');
+  const filterCategory = document.getElementById('filter-category');
+  const filterPriceMin = document.getElementById('filter-price-min');
+  const filterPriceMax = document.getElementById('filter-price-max');
 
-    grid.innerHTML = products.map(p => `
-      <article class="product-card${p.featured ? ' product-card--featured' : ''}">
+  if (!container) return;
 
-        <div class="product-card__media">
-          <a href="product.html?id=${p.id}" class="product-card__image-link">
-            <img
-              class="product-card__img"
-              src="${p.image || 'images/placeholder.jpg'}"
-              alt="${p.imageAlt || p.name}"
-              loading="lazy"
-            >
-          </a>
-        </div>
+  // 3. Функция создания карточки (БЕЗ innerHTML)
+  function createProductCard(product) {
+    const card = document.createElement('article');
+    card.classList.add('product-card');
+    if (product.featured) card.classList.add('product-card--featured');
 
-        <h3 class="product-card__title">
-          <a class="product-card__link" href="product.html?id=${p.id}">${p.name}</a>
-        </h3>
+    // Картинка
+    const media = document.createElement('div');
+    media.classList.add('product-card__media');
+    const aImg = document.createElement('a');
+    aImg.href = `product.html?id=${product.id}`;
+    aImg.classList.add('product-card__image-link');
+    const img = document.createElement('img');
+    img.classList.add('product-card__img');
+    img.src = product.image || 'images/placeholder.jpg';
+    img.alt = product.imageAlt || product.name;
+    img.loading = 'lazy';
+    
+    aImg.appendChild(img);
+    media.appendChild(aImg);
 
-        <p class="product-card__description">${p.shortDescription}</p>
-        <p class="product-card__price">Цена: ${p.price} руб.</p>
+    // Заголовок
+    const title = document.createElement('h3');
+    title.classList.add('product-card__title');
+    const titleLink = document.createElement('a');
+    titleLink.classList.add('product-card__link');
+    titleLink.href = `product.html?id=${product.id}`;
+    titleLink.textContent = product.name;
+    title.appendChild(titleLink);
 
-        <div class="product-card__actions">
-          <a class="button button--primary product-card__button"
-            href="order.html?id=${p.id}">Заказать</a>
-        </div>
+    // Описание и цена
+    const desc = document.createElement('p');
+    desc.classList.add('product-card__description');
+    desc.textContent = product.shortDescription;
 
-      </article>
-    `).join('');
-  } catch (err) {
-    grid.textContent = 'Не удалось загрузить товары';
-    console.error(err);
+    const price = document.createElement('p');
+    price.classList.add('product-card__price');
+    price.textContent = `Цена: ${product.price} руб.`;
+
+    // Кнопка (используем dataset для хранения ID)
+    const actions = document.createElement('div');
+    actions.classList.add('product-card__actions');
+    const btn = document.createElement('a');
+    btn.classList.add('button', 'button--primary', 'product-card__button');
+    btn.href = `order.html?id=${product.id}`;
+    btn.textContent = 'Заказать';
+    btn.dataset.productId = product.id; // Требование преподавателя
+    actions.appendChild(btn);
+
+    // Сборка
+    card.append(media, title, desc, price, actions);
+    return card;
   }
+
+  // 4. Функция рендера
+  function renderCatalog() {
+    container.innerHTML = ''; // Очистка контейнера
+
+    // Фильтрация
+    let filtered = productsData.filter(p => {
+      const matchQuery = p.name.toLowerCase().includes(catalogState.query.toLowerCase());
+      const matchCategory = catalogState.category === 'all' || p.category === catalogState.category;
+      const matchPrice = p.price >= catalogState.minPrice && p.price <= catalogState.maxPrice;
+      return matchQuery && matchCategory && matchPrice;
+    });
+
+    // Сортировка
+    if (catalogState.sort === 'price-asc') {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (catalogState.sort === 'price-desc') {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (catalogState.sort === 'name') {
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    // Вывод
+    if (filtered.length === 0) {
+      emptyEl.hidden = false;
+      countEl.textContent = 'Найдено 0 товаров';
+    } else {
+      emptyEl.hidden = true;
+      countEl.textContent = `Найдено товаров: ${filtered.length}`;
+      
+      // Используем DocumentFragment для оптимизации
+      const fragment = document.createDocumentFragment();
+      filtered.forEach(p => {
+        fragment.appendChild(createProductCard(p));
+      });
+      container.appendChild(fragment);
+    }
+  }
+
+  // 5. Слушатели событий
+  // Поиск
+  searchInput.addEventListener('input', (e) => {
+    catalogState.query = e.target.value;
+    renderCatalog();
+  });
+
+  // Сортировка
+  sortSelect.addEventListener('change', (e) => {
+    catalogState.sort = e.target.value;
+    renderCatalog();
+  });
+
+  // Применение фильтров из панели
+  filtersForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    catalogState.category = filterCategory.checked ? 'Бонсай' : 'all';
+    catalogState.minPrice = filterPriceMin.value ? Number(filterPriceMin.value) : 0;
+    catalogState.maxPrice = filterPriceMax.value ? Number(filterPriceMax.value) : Infinity;
+    
+    renderCatalog();
+    
+    // Закрываем панель после применения
+    const closeBtn = document.getElementById('close-filters-btn');
+    if (closeBtn) closeBtn.click();
+  });
+
+  // Сброс фильтров
+  filtersForm.addEventListener('reset', () => {
+    // Даем форме сброситься до конца, затем применяем
+    setTimeout(() => {
+      catalogState.category = 'all';
+      catalogState.minPrice = 0;
+      catalogState.maxPrice = Infinity;
+      renderCatalog();
+    }, 0);
+  });
+
+  // Первичный рендер
+  renderCatalog();
 })();

@@ -952,3 +952,60 @@ body.no-scroll {
   text-align: center;
   color: var(--color-muted);
 }
+
+/* ===============================
+        Панель поиска и сортировки
+   =============================== */
+
+.catalog-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .catalog-controls {
+    flex-direction: row;
+  }
+  .catalog-controls input {
+    flex: 1;
+  }
+  .catalog-controls select {
+    flex: 0 0 250px;
+  }
+}
+
+.catalog-message {
+  font-weight: 700;
+  margin-bottom: var(--space-md);
+  color: var(--color-text);
+}
+
+/* ===============================
+        Ошибки формы
+   =============================== */
+
+.error-text {
+  color: var(--color-danger) !important;
+}
+
+/* ===============================
+        Кнопки в формах
+   =============================== */
+
+.order-form__actions {
+  flex-wrap: wrap;
+}
+
+.order-form__actions .button {
+  text-align: center;
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+
+@media (min-width: 768px) {
+  .order-form__actions {
+    grid-column: 1 / -1;
+  }
+}

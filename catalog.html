@@ -75,26 +75,27 @@
           </button>
         </div>
 
-        <form class="filters-form">
+        <!-- Добавили ID к форме, чтобы работать с ней в JS -->
+        <form class="filters-form" id="catalog-filters-form">
           <fieldset>
             <legend>Цена, ₽</legend>
             <div class="filters-price-row">
-              <input type="number" name="price-min" placeholder="От 0" min="0">
+              <input type="number" name="price-min" placeholder="От 0" min="0" id="filter-price-min">
               <span>—</span>
-              <input type="number" name="price-max" placeholder="До 50000" min="0">
+              <input type="number" name="price-max" placeholder="До 50000" min="0" id="filter-price-max">
             </div>
           </fieldset>
 
           <fieldset>
             <legend>Категория</legend>
             <label class="filters-checkbox">
-              <input type="checkbox" name="category" value="bonsai" checked>
+              <input type="checkbox" name="category" value="bonsai" checked id="filter-category">
               <span>Бонсай</span>
             </label>
           </fieldset>
 
           <div class="filters-form__actions">
-            <button type="button" class="button button--primary">Применить</button>
+            <button type="submit" class="button button--primary">Применить</button>
             <button type="reset" class="button button--secondary">Сбросить</button>
           </div>
         </form>
@@ -102,12 +103,24 @@
 
       <div class="catalog-backdrop" id="catalog-backdrop"></div>
 
-
-
       <section class="catalog-products">
         <h2>Список товаров</h2>
-        <div class="products-grid"></div>
+        
+        <!-- Добавили панель поиска и сортировки -->
+        <div class="catalog-controls">
+          <input type="search" id="catalog-search" placeholder="Поиск по названию..." class="order-form__input">
+          <select id="catalog-sort" class="order-form__select">
+            <option value="default">По умолчанию</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+            <option value="name">По названию (А-Я)</option>
+          </select>
         </div>
+
+        <!-- Счетчик и пустое состояние -->
+        <p id="catalog-count" class="catalog-message"></p>
+        <div class="products-grid" id="products-container"></div>
+        <p id="catalog-empty" class="catalog-message" hidden>Товары не найдены.</p>
       </section>
     </section>
   </main>
