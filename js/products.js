@@ -1,4 +1,4 @@
-[
+const productsData = [
   {
     "id": 1,
     "name": "Фикус Микрокарпа Гинсенг",
@@ -183,4 +183,4 @@
     "sku": "BN-010",
     "featured": true
   }
-]
+];
