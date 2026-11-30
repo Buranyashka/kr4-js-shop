@@ -1009,3 +1009,86 @@ body.no-scroll {
     grid-column: 1 / -1;
   }
 }
+
+/* ===============================
+        Макет страницы заявки
+   =============================== */
+
+.order-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+  margin-top: var(--space-lg);
+}
+
+/* Внутри layout форма не нуждается в собственном отступе сверху */
+.order-layout__form .order-form--page {
+  margin-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .order-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  }
+
+  /* Превью «прилипает» при скролле формы */
+  .order-preview {
+    position: sticky;
+    top: var(--space-lg);
+  }
+}
+
+/* ===============================
+        Карточка превью
+   =============================== */
+
+.order-preview {
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.order-preview__title {
+  margin: 0 0 var(--space-md);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-muted);
+}
+
+.order-preview__media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  margin-bottom: var(--space-md);
+}
+
+.order-preview__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-preview__name {
+  margin: 0 0 var(--space-sm);
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.order-preview__desc {
+  margin: 0 0 var(--space-md);
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.order-preview__price {
+  margin: 0 0 var(--space-md);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
